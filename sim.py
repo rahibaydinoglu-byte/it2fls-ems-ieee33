@@ -303,7 +303,8 @@ def simulate(ctrl, load_kw, pv_av, ref_kw, soc0, noise_dev, noise_soc, cfg=CFG, 
                 rec[k].append(v)
     cost += starts * cfg["c_dg_start"]
     pv_tot = pv_av.sum(1) * DT_H
-    out = dict(pdv=p_sub_5.var(1), peak=p_sub_5.max(1), cost=cost,
+    peak15 = p_sub_5.reshape(B, 96, 3).mean(2).max(1)       # max 15-min average import (demand-charge basis)
+    out = dict(pdv=p_sub_5.var(1), peak=p_sub_5.max(1), peak15=peak15, cost=cost,
                rur=np.where(pv_tot > 0, pv_used / np.maximum(pv_tot, 1e-9), 1.0),
                vd=vd, starts=starts, soc_end=soc)
     if record:
